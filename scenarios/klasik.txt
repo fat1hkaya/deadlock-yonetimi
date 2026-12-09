@@ -1,0 +1,22 @@
+# Klasik iki süreçli deadlock
+# P0 önce Yazıcı'yı, P1 önce Tarayıcı'yı alır; sonra ikisi de diğerininkini
+# ister. Dört Coffman koşulu da sağlanır: karşılıklı dışlama, tut-ve-bekle,
+# geri alınamazlık ve döngüsel bekleme.
+
+NAME Klasik iki süreçli deadlock
+RESOURCES Yazici Tarayici
+TOTAL 1 1
+
+PROCESS P0 PRIORITY 2
+REQ 1 0
+WORK 2
+REQ 0 1
+WORK 2
+END
+
+PROCESS P1 PRIORITY 1
+REQ 0 1
+WORK 2
+REQ 1 0
+WORK 2
+END

@@ -1,0 +1,44 @@
+# Yemek Yiyen Filozoflar (Dining Philosophers)
+# 5 filozof, aralarında 5 çatal. Her filozof önce SOL çatalı, sonra SAĞ
+# çatalı alır. Hepsi aynı anda sol çatalı alırsa kimse sağ çatalı
+# alamaz: döngüsel bekleme -> deadlock.
+# Filozof i: sol çatal = Ci, sağ çatal = C(i+1 mod 5)
+
+NAME Yemek Yiyen Filozoflar
+RESOURCES C0 C1 C2 C3 C4
+TOTAL 1 1 1 1 1
+
+PROCESS F0
+REQ 1 0 0 0 0
+WORK 1
+REQ 0 1 0 0 0
+WORK 2
+END
+
+PROCESS F1
+REQ 0 1 0 0 0
+WORK 1
+REQ 0 0 1 0 0
+WORK 2
+END
+
+PROCESS F2
+REQ 0 0 1 0 0
+WORK 1
+REQ 0 0 0 1 0
+WORK 2
+END
+
+PROCESS F3
+REQ 0 0 0 1 0
+WORK 1
+REQ 0 0 0 0 1
+WORK 2
+END
+
+PROCESS F4
+REQ 0 0 0 0 1
+WORK 1
+REQ 1 0 0 0 0
+WORK 2
+END

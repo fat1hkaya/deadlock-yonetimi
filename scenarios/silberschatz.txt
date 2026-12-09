@@ -1,0 +1,42 @@
+# Silberschatz - Operating System Concepts, Banker's Algorithm örneği
+# 5 süreç, 3 kaynak tipi (A=10, B=5, C=7).
+# Başlangıç durumu ders kitabındaki gibidir: Available = (3,3,2) ve
+# güvenli sıra <P1, P3, P4, P0, P2>.
+#
+# Betikler, önlem alınmazsa (detect stratejisi) sistemi deadlock'a
+# sürükleyecek şekilde yazılmıştır: P0'ın (0,2,0) isteği kitapta
+# "güvensiz" diye reddedilen istektir. Banker's bu isteği erteler ve
+# deadlock hiç oluşmaz.
+
+NAME Silberschatz Banker's örneği
+RESOURCES A B C
+TOTAL 10 5 7
+
+PROCESS P0 PRIORITY 3 MAX 7 5 3 ALLOC 0 1 0
+REQ 0 2 0
+WORK 2
+REQ 7 2 3
+WORK 2
+END
+
+PROCESS P1 PRIORITY 2 MAX 3 2 2 ALLOC 2 0 0
+REQ 1 0 2
+WORK 1
+REQ 0 2 0
+WORK 2
+END
+
+PROCESS P2 PRIORITY 2 MAX 9 0 2 ALLOC 3 0 2
+REQ 6 0 0
+WORK 3
+END
+
+PROCESS P3 PRIORITY 1 MAX 2 2 2 ALLOC 2 1 1
+REQ 0 1 1
+WORK 2
+END
+
+PROCESS P4 PRIORITY 1 MAX 4 3 3 ALLOC 0 0 2
+REQ 4 3 1
+WORK 2
+END

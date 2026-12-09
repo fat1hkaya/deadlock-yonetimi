@@ -1,0 +1,34 @@
+# Döngü var ama deadlock yok (çok örnekli kaynaklar)
+# Silberschatz Şekil 7.3'teki durum: P1 -> P3 -> P1 döngüsü oluşur, ancak
+# R1 ve R2'den ikişer adet vardır. P2 ve P4 kimseyi beklemez; bitince
+# kaynaklarını bırakırlar ve döngü kendiliğinden çözülür.
+# Ders notu: TEK örnekli kaynakta döngü = deadlock; ÇOK örnekli kaynakta
+# döngü gerekli ama yeterli değil. Bu yüzden tespit algoritması gerekir.
+
+NAME Döngü var ama deadlock yok
+RESOURCES R1 R2
+TOTAL 2 2
+
+PROCESS P1
+REQ 0 1
+WORK 1
+REQ 1 0
+WORK 1
+END
+
+PROCESS P2
+REQ 1 0
+WORK 6
+END
+
+PROCESS P3
+REQ 1 0
+WORK 1
+REQ 0 1
+WORK 1
+END
+
+PROCESS P4
+REQ 0 1
+WORK 4
+END
