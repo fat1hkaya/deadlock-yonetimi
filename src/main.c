@@ -13,6 +13,7 @@
  *   -k rollback|abort                    kurtarma yöntemi (varsayılan: rollback)
  *   -a N                                 tespit aralığı, tick (varsayılan: 1)
  *   -i dosya.json                        iz dosyası (varsayılan: output/iz.json)
+ *   -o klasör                            karsilastir: çıktı klasörü (varsayılan: output)
  *   -p N  -r N                           rastgele: süreç / kaynak sayısı
  *   -q                                   olayları yazma (sadece özet)
  *   -v                                   ayrıntılı (döngü bilgisi dahil)
@@ -29,6 +30,7 @@
 #include "model.h"
 #include "scenario.h"
 #include "simulator.h"
+#include "trace.h"
 
 static const char *BUILTIN[] = {
     "scenarios/klasik.txt",
@@ -122,9 +124,9 @@ static int run_one(System *s, SimConfig *cfg, const char *trace_path) {
     return rc;
 }
 
-static int cmd_compare(System *s, int recovery) {
+static int cmd_compare(System *s, int recovery, const char *outdir) {
     SimMetrics res[STRAT_COUNT];
-    char path[128];
+    char path[512];
 
     printf("\nKarşılaştırma: %s\n", s->name);
     for (int k = 0; k < STRAT_COUNT; k++) {
@@ -133,8 +135,9 @@ static int cmd_compare(System *s, int recovery) {
         cfg.strategy = (Strategy)k;
         cfg.recovery = (RecoveryMode)recovery;
         cfg.verbose = 0;
-        snprintf(path, sizeof path, "output/iz_%s.json", strategy_key(cfg.strategy));
+        snprintf(path, sizeof path, "%s/iz_%s.json", outdir, strategy_key(cfg.strategy));
         cfg.trace = fopen(path, "w");
+        if (!cfg.trace) fprintf(stderr, "Uyarı: iz dosyası açılamadı: %s\n", path);
         sim_run(s, &cfg, &res[k]);
         if (cfg.trace) fclose(cfg.trace);
     }
@@ -148,26 +151,37 @@ static int cmd_compare(System *s, int recovery) {
                m->total_wait, m->timed_out ? "EVET" : "hayir");
     }
 
-    FILE *f = fopen("output/karsilastirma.json", "w");
-    if (f) {
-        fprintf(f, "{\n\"type\":\"compare\",\n\"scenario\":\"%s\",\n\"results\":[", s->name);
-        for (int k = 0; k < STRAT_COUNT; k++) {
-            const SimMetrics *m = &res[k];
-            fprintf(f,
-                    "%s\n {\"strategy\":\"%s\",\"strategyName\":\"%s\",\"ticks\":%d,"
-                    "\"finished\":%d,\"aborted\":%d,\"deadlocks\":%d,\"victims\":%d,"
-                    "\"rollbacks\":%d,\"deaths\":%d,\"wounds\":%d,\"unsafeWaits\":%d,"
-                    "\"totalWait\":%d,\"timedOut\":%d}",
-                    k ? "," : "", strategy_key((Strategy)k),
-                    strategy_name((Strategy)k), m->ticks, m->finished, m->aborted,
-                    m->deadlocks, m->victims, m->rollbacks, m->deaths, m->wounds,
-                    m->unsafe_waits, m->total_wait, m->timed_out);
-        }
-        fprintf(f, "\n]\n}\n");
-        fclose(f);
-        printf("\nKarşılaştırma dosyası: output/karsilastirma.json\n");
-        printf("Her stratejinin izi : output/iz_<strateji>.json\n");
+    snprintf(path, sizeof path, "%s/karsilastirma.json", outdir);
+    FILE *f = fopen(path, "w");
+    if (!f) {
+        fprintf(stderr, "Uyarı: karşılaştırma dosyası açılamadı: %s\n", path);
+        return 0;
     }
+    /* Senaryo adı kullanıcıdan gelir (NAME satırı): tırnak ve ters eğik
+       çizgi içerebileceği için iz dosyasıyla aynı kaçış kullanılır. */
+    fputs("{\n\"type\":\"compare\",\n\"scenario\":", f);
+    trace_json_str(f, s->name);
+    fputs(",\n\"recovery\":", f);
+    trace_json_str(f, recovery_name((RecoveryMode)recovery));
+    fputs(",\n\"results\":[", f);
+    for (int k = 0; k < STRAT_COUNT; k++) {
+        const SimMetrics *m = &res[k];
+        fprintf(f, "%s\n {\"strategy\":", k ? "," : "");
+        trace_json_str(f, strategy_key((Strategy)k));
+        fputs(",\"strategyName\":", f);
+        trace_json_str(f, strategy_name((Strategy)k));
+        fprintf(f,
+                ",\"ticks\":%d,\"finished\":%d,\"aborted\":%d,\"deadlocks\":%d,"
+                "\"victims\":%d,\"rollbacks\":%d,\"deaths\":%d,\"wounds\":%d,"
+                "\"unsafeWaits\":%d,\"totalWait\":%d,\"timedOut\":%d}",
+                m->ticks, m->finished, m->aborted, m->deadlocks, m->victims,
+                m->rollbacks, m->deaths, m->wounds, m->unsafe_waits,
+                m->total_wait, m->timed_out);
+    }
+    fprintf(f, "\n]\n}\n");
+    fclose(f);
+    printf("\nKarşılaştırma dosyası: %s\n", path);
+    printf("Her stratejinin izi : %s/iz_<strateji>.json\n", outdir);
     return 0;
 }
 
@@ -316,7 +330,7 @@ static int interactive(void) {
             }
             run_one(&s, &cfg, "output/iz.json");
         } else if (c == 2) {
-            cmd_compare(&s, RECOVER_ROLLBACK);
+            cmd_compare(&s, RECOVER_ROLLBACK, "output");
         } else if (c == 3) {
             banker_analyze(&s);
             for (;;) {
@@ -348,7 +362,7 @@ static void usage(void) {
     printf("Kullanım:\n"
            "  deadlock                                  etkileşimli menü\n"
            "  deadlock calistir <senaryo> [seçenekler]\n"
-           "  deadlock karsilastir <senaryo> [-k rollback|abort]\n"
+           "  deadlock karsilastir <senaryo> [-k rollback|abort] [-o klasör]\n"
            "  deadlock banker <senaryo> [Pi a b c ...]\n"
            "  deadlock rastgele <seed> [-p süreç] [-r kaynak] [seçenekler]\n"
            "Seçenekler:\n"
@@ -383,6 +397,7 @@ int main(int argc, char **argv) {
     SimConfig cfg;
     sim_default_config(&cfg);
     const char *trace_path = "output/iz.json";
+    const char *outdir = "output";
     int np = 5, nr = 3;
 
     /* Banker komutu kendi argümanlarını kullanır */
@@ -402,6 +417,7 @@ int main(int argc, char **argv) {
                 a++;
             } else if (strcmp(o, "-a") == 0) { cfg.detect_interval = atoi(v); a++; }
             else if (strcmp(o, "-i") == 0) { trace_path = v; a++; }
+            else if (strcmp(o, "-o") == 0) { outdir = v; a++; }
             else if (strcmp(o, "-p") == 0) { np = atoi(v); a++; }
             else if (strcmp(o, "-r") == 0) { nr = atoi(v); a++; }
             else { fprintf(stderr, "Bilinmeyen seçenek: %s\n", o); return 2; }
@@ -420,7 +436,7 @@ int main(int argc, char **argv) {
     }
 
     if (strcmp(cmd, "calistir") == 0) return run_one(&s, &cfg, trace_path);
-    if (strcmp(cmd, "karsilastir") == 0) return cmd_compare(&s, cfg.recovery);
+    if (strcmp(cmd, "karsilastir") == 0) return cmd_compare(&s, cfg.recovery, outdir);
     if (strcmp(cmd, "banker") == 0) {
         banker_analyze(&s);
         int a = 3, proc, req[MAX_RES];

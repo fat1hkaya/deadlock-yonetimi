@@ -1,7 +1,9 @@
 /* trace.c - JSON iz yazıcı (harici kütüphane kullanmadan) */
 #include "trace.h"
 
-static void json_str(FILE *f, const char *s) {
+#define json_str trace_json_str
+
+void trace_json_str(FILE *f, const char *s) {
     fputc('"', f);
     for (; *s; s++) {
         unsigned char c = (unsigned char)*s;

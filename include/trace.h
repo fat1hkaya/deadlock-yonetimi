@@ -14,6 +14,10 @@ typedef struct {
     char msg[EVENT_MSG_LEN];
 } Event;
 
+/* JSON dizesi yazar: tırnak, ters eğik çizgi ve kontrol karakterleri
+   kaçışlanır. Karşılaştırma dosyası da bunu kullanır. */
+void trace_json_str(FILE *f, const char *s);
+
 void trace_begin(FILE *f, const System *s, const SimConfig *cfg);
 void trace_tick(FILE *f, const System *snap, int tick, const Event *ev,
                 int n_ev, const int deadlocked[MAX_PROC],
