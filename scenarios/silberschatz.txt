@@ -4,9 +4,14 @@
 # güvenli sıra <P1, P3, P4, P0, P2>.
 #
 # Betikler, önlem alınmazsa (detect stratejisi) sistemi deadlock'a
-# sürükleyecek şekilde yazılmıştır: P0'ın (0,2,0) isteği kitapta
-# "güvensiz" diye reddedilen istektir. Banker's bu isteği erteler ve
-# deadlock hiç oluşmaz.
+# sürükleyecek şekilde yazılmıştır. Simülasyonda süreçler sırayla
+# çalıştığı için ilk adımda önce P0 (0,2,0) ister; bu an için güvenlidir
+# ve verilir. Ardından P1'in (1,0,2) isteği güvensiz hâle gelir ve
+# Banker's onu erteler; deadlock hiç oluşmaz.
+#
+# Kitaptaki sıra (önce P1'in (1,0,2), sonra P0'ın (0,2,0) isteği; ikincisi
+# güvensizdir) için:
+#   ./bin/deadlock banker scenarios/silberschatz.txt P1 1 0 2 P0 0 2 0
 
 NAME Silberschatz Banker's örneği
 RESOURCES A B C
