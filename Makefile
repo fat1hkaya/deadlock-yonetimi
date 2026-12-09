@@ -6,7 +6,7 @@ LDFLAGS += -pthread
 CORE = src/model.c src/banker.c src/detection.c src/recovery.c \
        src/simulator.c src/scenario.c src/trace.c
 
-.PHONY: all test demo clean
+.PHONY: all test demo ornekler clean
 
 all: bin/deadlock bin/gercek_deadlock
 
@@ -24,6 +24,10 @@ bin/gercek_deadlock: demo/gercek_deadlock.c | bin
 
 test: bin/test_algorithms
 	./bin/test_algorithms
+
+# Görselleştiricinin hazır örneklerini simülatörün gerçek çıktısından üretir
+ornekler: bin/deadlock
+	sh tools/ornekleri_uret.sh
 
 demo: bin/gercek_deadlock
 	./bin/gercek_deadlock cozum 5
