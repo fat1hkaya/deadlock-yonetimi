@@ -1,0 +1,11 @@
+# Derleme çıktıları
+bin/
+*.o
+*.exe
+
+# Simülatörün ürettiği iz dosyaları
+output/*.json
+
+# Editör ve araç ayarları
+.vscode/
+.idea/

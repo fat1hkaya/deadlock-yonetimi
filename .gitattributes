@@ -1,0 +1,3 @@
+# Kaynak dosyalar her platformda LF satır sonuyla saklanır (Linux/WSL'de derleniyor)
+* text=auto eol=lf
+Makefile text eol=lf
