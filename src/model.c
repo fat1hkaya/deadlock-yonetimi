@@ -30,6 +30,22 @@ void vec_zero(int *a, int n) {
     memset(a, 0, sizeof(int) * (size_t)n);
 }
 
+void str_copy_utf8(char *dst, size_t size, const char *src) {
+    if (size == 0) return;
+    size_t n = strlen(src);
+    if (n >= size) {
+        n = size - 1;
+        /* Kesilen yer çok baytlı bir UTF-8 karakterin (ör. 'ş') ortasına
+           denk geliyorsa o yarım karakteri at; aksi hâlde JSON'a bozuk
+           bayt yazılır. Devam baytları 10xxxxxx biçimindedir. */
+        size_t k = n;
+        while (k > 0 && ((unsigned char)src[k] & 0xC0) == 0x80) k--;
+        n = k;
+    }
+    memcpy(dst, src, n);
+    dst[n] = '\0';
+}
+
 void sys_compute_need(const System *s, int need[MAX_PROC][MAX_RES]) {
     for (int i = 0; i < s->n_proc; i++)
         for (int j = 0; j < s->n_res; j++)

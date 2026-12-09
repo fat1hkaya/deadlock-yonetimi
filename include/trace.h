@@ -6,7 +6,7 @@
 #include "model.h"
 #include "simulator.h"
 
-#define EVENT_MSG_LEN 192
+#define EVENT_MSG_LEN 1536 /* 16 uzun süreç adı içeren DEADLOCK mesajı sığar */
 
 typedef struct {
     char type[16]; /* GRANT, WAIT, RELEASE, FINISH, DEADLOCK, VICTIM, ... */

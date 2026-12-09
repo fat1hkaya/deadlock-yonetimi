@@ -14,10 +14,12 @@
 #ifndef MODEL_H
 #define MODEL_H
 
+#include <stddef.h>
+
 #define MAX_PROC 16
 #define MAX_RES 8
 #define MAX_OPS 64
-#define NAME_LEN 16
+#define NAME_LEN 32 /* bayt; Türkçe harfler UTF-8'de 2 bayt tutar */
 
 /* Bir sürecin betiğindeki (script) tek bir adım */
 typedef enum {
@@ -65,7 +67,7 @@ typedef struct {
 } Process;
 
 typedef struct {
-    char name[64];
+    char name[128];
     int n_proc;
     int n_res;
     char res_names[MAX_RES][NAME_LEN];
@@ -81,6 +83,9 @@ void vec_add(int *dst, const int *src, int n);
 void vec_sub(int *dst, const int *src, int n);
 void vec_copy(int *dst, const int *src, int n);
 void vec_zero(int *a, int n);
+
+/* UTF-8 karakterini ortadan bölmeden kopyalar (Türkçe adlar için) */
+void str_copy_utf8(char *dst, size_t size, const char *src);
 
 /* ---- sistem yardımcıları ---- */
 void sys_compute_need(const System *s, int need[MAX_PROC][MAX_RES]);

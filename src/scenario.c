@@ -94,7 +94,7 @@ int scenario_load(const char *path, System *s, char *err, int err_len) {
         snprintf(err, (size_t)err_len, "dosya açılamadı: %s", path);
         return 0;
     }
-    snprintf(s->name, sizeof s->name, "%s", path);
+    str_copy_utf8(s->name, sizeof s->name, path);
 
 #define FAIL(...)                                                       \
     do {                                                                \
@@ -117,13 +117,13 @@ int scenario_load(const char *path, System *s, char *err, int err_len) {
             char *rest = strtok(NULL, "\r\n");
             if (rest) {
                 while (*rest == ' ' || *rest == '\t') rest++;
-                snprintf(s->name, sizeof s->name, "%s", rest);
+                str_copy_utf8(s->name, sizeof s->name, rest);
             }
         } else if (ieq(kw, "RESOURCES")) {
             char *t;
             while ((t = strtok(NULL, DELIM))) {
                 if (s->n_res >= MAX_RES) FAIL("en fazla %d kaynak tipi olabilir", MAX_RES);
-                snprintf(s->res_names[s->n_res++], NAME_LEN, "%s", t);
+                str_copy_utf8(s->res_names[s->n_res++], NAME_LEN, t);
             }
         } else if (ieq(kw, "TOTAL")) {
             if (s->n_res == 0) FAIL("TOTAL'dan önce RESOURCES gelmeli");
@@ -136,7 +136,7 @@ int scenario_load(const char *path, System *s, char *err, int err_len) {
             cur = &s->p[idx];
             char *name = strtok(NULL, DELIM);
             if (!name) FAIL("PROCESS adı eksik");
-            snprintf(cur->name, NAME_LEN, "%s", name);
+            str_copy_utf8(cur->name, NAME_LEN, name);
             cur->priority = 1;
             cur->timestamp = idx;
 

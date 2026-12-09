@@ -138,6 +138,37 @@ static void test_scenarios(void) {
     CHECK(m.wounds >= 1, "klasik: Wound-Wait'te yaşlı süreç genci yaralar");
 }
 
+static void test_dense_long_names(void) {
+    printf("\nYoğun iz: 16 süreç, 8 kaynak, uzun Türkçe adlar\n");
+    static System s;
+    char err[256];
+    CHECK(scenario_load("tests/yogun_uzun_adlar.txt", &s, err, sizeof err),
+          "senaryo yüklenir");
+    int unique = 1;
+    for (int i = 0; i < s.n_proc; i++)
+        for (int k = i + 1; k < s.n_proc; k++)
+            if (strcmp(s.p[i].name, s.p[k].name) == 0) unique = 0;
+    CHECK(s.n_proc == 16 && s.n_res == 8 && unique,
+          "16 süreç adı kesilmeden ve birbirinden farklı okunur");
+
+    for (int k = 0; k < STRAT_COUNT; k++) {
+        SimConfig cfg;
+        SimMetrics m;
+        char msg[96];
+        sim_default_config(&cfg);
+        cfg.strategy = (Strategy)k;
+        cfg.verbose = 0;
+        cfg.trace = tmpfile(); /* iz yazma yolunu da çalıştır */
+        sim_run(&s, &cfg, &m);
+        if (cfg.trace) fclose(cfg.trace);
+        snprintf(msg, sizeof msg, "%-9s taşmadan bitti, kaynak korunumu OK",
+                 strategy_key((Strategy)k));
+        CHECK(!m.timed_out && m.invariant_ok, msg);
+        if (k == STRAT_DETECT)
+            CHECK(m.deadlocks >= 1, "detect: 16 süreçlik deadlock tespit edilir");
+    }
+}
+
 static void test_random(void) {
     printf("\nRastgele senaryolar (200 seed x 4 strateji)\n");
     static System s;
@@ -165,6 +196,7 @@ int main(void) {
     test_detection();
     test_cycle();
     test_scenarios();
+    test_dense_long_names();
     test_random();
     printf("\nSonuç: %d geçti, %d kaldı\n", passed, failed);
     return failed ? 1 : 0;

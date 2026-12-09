@@ -36,11 +36,14 @@ typedef struct {
 /* ------------------------------------------------------------------ */
 
 static void emit(Ctx *c, const char *type, int proc, const char *fmt, ...) {
-    char buf[EVENT_MSG_LEN];
+    char raw[EVENT_MSG_LEN * 2], buf[EVENT_MSG_LEN];
     va_list ap;
     va_start(ap, fmt);
-    vsnprintf(buf, sizeof buf, fmt, ap);
+    vsnprintf(raw, sizeof raw, fmt, ap);
     va_end(ap);
+    /* Mesaj yine de uzunsa Türkçe bir harfin ortasından kesilmesin:
+       JSON'a geçersiz UTF-8 yazılmasın. */
+    str_copy_utf8(buf, sizeof buf, raw);
 
     if (c->cfg->verbose) printf("[t=%3d] %-9s %s\n", c->tick, type, buf);
 
@@ -48,8 +51,21 @@ static void emit(Ctx *c, const char *type, int proc, const char *fmt, ...) {
         Event *e = &c->ev[c->n_ev++];
         snprintf(e->type, sizeof e->type, "%s", type);
         e->proc = proc;
-        snprintf(e->msg, sizeof e->msg, "%s", buf);
+        str_copy_utf8(e->msg, sizeof e->msg, buf);
     }
+}
+
+/* buf'a güvenli ekleme: off hiçbir zaman sz'yi aşmaz (snprintf'in dönüş
+   değeri kesilmiş uzunluğu değil istenen uzunluğu verir; doğrudan
+   off'a eklenirse sz - off işaretsiz olarak taşar). */
+static void sappend(char *buf, size_t sz, size_t *off, const char *fmt, ...) {
+    if (*off >= sz) return;
+    va_list ap;
+    va_start(ap, fmt);
+    int r = vsnprintf(buf + *off, sz - *off, fmt, ap);
+    va_end(ap);
+    if (r < 0) return;
+    *off = (*off + (size_t)r < sz) ? *off + (size_t)r : sz - 1;
 }
 
 /* (1,0,2) biçiminde vektör yazar */
@@ -413,17 +429,16 @@ static void recover(Ctx *c, int deadlocked[MAX_PROC]) {
 
 static void describe_deadlock(Ctx *c, const int deadlocked[MAX_PROC],
                               const int cycle[MAX_PROC], int clen) {
-    char set[256] = "", cyc[256] = "";
+    /* En kötü durum: MAX_PROC ad * (NAME_LEN + ayraç) -> 1024 yeter */
+    char set[1024] = "", cyc[1024] = "";
     size_t off = 0;
     for (int i = 0; i < c->s->n_proc; i++)
         if (deadlocked[i])
-            off += (size_t)snprintf(set + off, sizeof set - off, "%s%s",
-                                    off ? ", " : "", PN(i));
+            sappend(set, sizeof set, &off, "%s%s", off ? ", " : "", PN(i));
     off = 0;
     for (int k = 0; k < clen; k++)
-        off += (size_t)snprintf(cyc + off, sizeof cyc - off, "%s -> ",
-                                PN(cycle[k]));
-    if (clen) snprintf(cyc + off, sizeof cyc - off, "%s", PN(cycle[0]));
+        sappend(cyc, sizeof cyc, &off, "%s -> ", PN(cycle[k]));
+    if (clen) sappend(cyc, sizeof cyc, &off, "%s", PN(cycle[0]));
     emit(c, "DEADLOCK", -1, "DEADLOCK tespit edildi! Kilitlenen süreçler: {%s}%s%s",
          set, clen ? "  Döngü: " : "", cyc);
 }
@@ -443,7 +458,7 @@ void sim_default_config(SimConfig *cfg) {
 
 int sim_run(System *s, const SimConfig *cfg, SimMetrics *out) {
     static System snap; /* iz için kurtarma öncesi durumun kopyası */
-    Ctx c;
+    static Ctx c;       /* olay tamponu büyük: yığın yerine statik bellek */
     memset(&c, 0, sizeof c);
     memset(out, 0, sizeof *out);
     c.s = s;

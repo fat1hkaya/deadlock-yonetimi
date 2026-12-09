@@ -1,0 +1,102 @@
+# Regresyon testi: 16 süreç, 8 kaynak ve uzun Türkçe adlar.
+# Uzun adlar daha önce DEADLOCK mesajında tampon taşmasına ve 16 baytta
+# kesilip aynılaşmaya yol açıyordu.
+NAME Yoğun iz: 16 süreç ve 8 kaynak tipiyle uzun Türkçe başlık denemesi (çok çekişmeli)
+RESOURCES Yazıcı Tarayıcı DiskBölümü BellekÇerçeve AğKartı Çizici Kilitİşaretçi Sayaç
+TOTAL 2 2 2 2 2 2 2 2
+PROCESS İşlemSüreci00 PRIORITY 1
+REQ 1 0 0 0 0 0 0 0
+WORK 2
+REQ 0 1 0 0 0 0 0 0
+WORK 2
+END
+PROCESS İşlemSüreci01 PRIORITY 2
+REQ 0 1 0 0 0 0 0 0
+WORK 2
+REQ 0 0 1 0 0 0 0 0
+WORK 2
+END
+PROCESS İşlemSüreci02 PRIORITY 3
+REQ 0 0 1 0 0 0 0 0
+WORK 2
+REQ 0 0 0 1 0 0 0 0
+WORK 2
+END
+PROCESS İşlemSüreci03 PRIORITY 1
+REQ 0 0 0 1 0 0 0 0
+WORK 2
+REQ 0 0 0 0 1 0 0 0
+WORK 2
+END
+PROCESS İşlemSüreci04 PRIORITY 2
+REQ 0 0 0 0 1 0 0 0
+WORK 2
+REQ 0 0 0 0 0 1 0 0
+WORK 2
+END
+PROCESS İşlemSüreci05 PRIORITY 3
+REQ 0 0 0 0 0 1 0 0
+WORK 2
+REQ 0 0 0 0 0 0 1 0
+WORK 2
+END
+PROCESS İşlemSüreci06 PRIORITY 1
+REQ 0 0 0 0 0 0 1 0
+WORK 2
+REQ 0 0 0 0 0 0 0 1
+WORK 2
+END
+PROCESS İşlemSüreci07 PRIORITY 2
+REQ 0 0 0 0 0 0 0 1
+WORK 2
+REQ 1 0 0 0 0 0 0 0
+WORK 2
+END
+PROCESS İşlemSüreci08 PRIORITY 3
+REQ 1 0 0 0 0 0 0 0
+WORK 2
+REQ 0 1 0 0 0 0 0 0
+WORK 2
+END
+PROCESS İşlemSüreci09 PRIORITY 1
+REQ 0 1 0 0 0 0 0 0
+WORK 2
+REQ 0 0 1 0 0 0 0 0
+WORK 2
+END
+PROCESS İşlemSüreci10 PRIORITY 2
+REQ 0 0 1 0 0 0 0 0
+WORK 2
+REQ 0 0 0 1 0 0 0 0
+WORK 2
+END
+PROCESS İşlemSüreci11 PRIORITY 3
+REQ 0 0 0 1 0 0 0 0
+WORK 2
+REQ 0 0 0 0 1 0 0 0
+WORK 2
+END
+PROCESS İşlemSüreci12 PRIORITY 1
+REQ 0 0 0 0 1 0 0 0
+WORK 2
+REQ 0 0 0 0 0 1 0 0
+WORK 2
+END
+PROCESS İşlemSüreci13 PRIORITY 2
+REQ 0 0 0 0 0 1 0 0
+WORK 2
+REQ 0 0 0 0 0 0 1 0
+WORK 2
+END
+PROCESS İşlemSüreci14 PRIORITY 3
+REQ 0 0 0 0 0 0 1 0
+WORK 2
+REQ 0 0 0 0 0 0 0 1
+WORK 2
+END
+PROCESS İşlemSüreci15 PRIORITY 1
+REQ 0 0 0 0 0 0 0 1
+WORK 2
+REQ 1 0 0 0 0 0 0 0
+WORK 2
+END
